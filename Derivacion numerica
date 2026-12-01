@@ -1,0 +1,52 @@
+# Cuaderno de Práctica: Derivación Numérica
+
+Bienvenido a este cuaderno dedicado al estudio práctico de la diferenciación numérica. A lo largo de este módulo, implementaremos algoritmos para aproximar derivadas utilizando diferencias finitas, analizaremos el error cometido mediante cotas teóricas y compararemos los resultados con los valores exactos calculados analíticamente.
+
+**Objetivos:**
+1. Comprender la formulación matemática de las diferencias hacia adelante, hacia atrás y centradas.
+2. Calcular el error relativo porcentual verdadero para evaluar la precisión.
+3. Verificar que el error real se mantenga dentro de la cota teórica especificada.
+
+## 1. Marco Teórico y Fórmulas
+La derivación numérica permite calcular derivadas de funciones complejas o conjuntos de datos discretos. En este módulo nos centramos en el método de diferencias finitas utilizando un tamaño de paso $h$ constante.
+
+### Fórmulas Implementadas
+
+1. **Primera Derivada hacia Adelante:**
+   $$f'(x_i) \approx \frac{f(x_{i+1}) - f(x_i)}{h}$$
+   *Error de truncamiento:* $O(h)$
+
+2. **Cota del Error para Diferencia hacia Adelante:**
+   $$\vert{}E_t\vert{} \le \frac{h}{2} \vert{}f''(\xi)\vert{}$$
+   donde $\xi$ se encuentra en el intervalo $[x_i, x_{i+1}]$.
+
+3. **Error Relativo Porcentual Verdadero:**
+   $$\varepsilon_t = \left\vert{} \frac{\text{Valor Exacto} - \text{Aproximación}}{\text{Valor Exacto}} \right\vert{} \times 100\%$$
+
+## 2. Implementación en Python
+
+```python
+from math import sin, cos, exp, log
+
+def calcular_derivada_adelante(f, df_exacta, x, h):
+    aprox = (f(x + h) - f(x)) / h
+    exacto = df_exacta(x)
+    error_abs = abs(exacto - aprox)
+    error_rel_porc = (error_abs / abs(exacto)) * 100 if exacto != 0 else 0.0
+    return aprox, exacto, error_abs, error_rel_porc
+
+# Casos de prueba: 3 casos sin problema (estables) y 2 casos con mayor error/complejidad
+casos_derivacion = [
+    {"nombre": "f(x) = 2x^2 + 3x en x=1", "f": lambda x: 2*x**2 + 3*x, "df": lambda x: 4*x + 3, "x": 1.0, "h": 0.1, "tipo": "Sin problema"},
+    {"nombre": "f(x) = x^3 - 4x + 1 en x=2", "f": lambda x: x**3 - 4*x + 1, "df": lambda x: 3*x**2 - 4, "x": 2.0, "h": 0.1, "tipo": "Sin problema"},
+    {"nombre": "f(x) = sin(x) en x=0.5", "f": sin, "df": cos, "x": 0.5, "h": 0.1, "tipo": "Sin problema"},
+    {"nombre": "f(x) = e^x en x=0", "f": exp, "df": exp, "x": 0.0, "h": 0.1, "tipo": "Mayor error/sensibilidad"},
+    {"nombre": "f(x) = ln(x) en x=2", "f": log, "df": lambda x: 1/x, "x": 2.0, "h": 0.1, "tipo": "Mayor error/sensibilidad"}
+]
+
+print(f"{'Función / Caso':<30} | {'Aproximación':<12} | {'Exacto':<10} | {'Error Rel %':<12} | {'Clasificación'}")
+print("-" * 90)
+
+for caso in casos_derivacion:
+    aprox, exacto, err_abs, err_rel = calcular_derivada_adelante(caso["f"], caso["df"], caso["x"], caso["h"])
+    print(f"{caso['nombre']:<30} | {aprox:<12.6f} | {exacto:<10.6f} | {err_rel:<12.4f}% | {caso['tipo']}")

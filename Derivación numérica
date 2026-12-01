@@ -1,0 +1,58 @@
+# Cuaderno de Práctica: Integración Numérica
+
+Bienvenido a este cuaderno dedicado a la integración numérica. La integración es fundamental en ingeniería para determinar áreas bajo curvas, centros de masa y acumulación de cantidades. En este módulo aplicaremos la Regla del Trapecio Simple y la Regla de Simpson 1/3 para evaluar integrales definidas.
+
+**Objetivos:**
+1. Implementar la Regla del Trapecio Simple para aproximar integrales.
+2. Comparar la precisión del Trapecio Simple frente a la Regla de Simpson 1/3.
+3. Evaluar el cumplimiento de la cota de error teórica.
+
+## 1. Fundamentos Teóricos
+
+### Regla del Trapecio Simple
+La regla del trapecio aproxima el área bajo la curva mediante un segmento lineal que conecta los puntos extremos en el intervalo $[a, b]$.
+$$I \approx (b - a) \frac{f(a) + f(b)}{2}$$
+
+### Cota de Error del Trapecio
+$$\vert{}E_t\vert{} \le \frac{(b - a)^3}{12} \vert{}f''(\xi)\vert{}$$
+
+### Regla de Simpson 1/3
+Aproxima la función mediante un polinomio de segundo grado utilizando tres puntos igualmente espaciados.
+$$I \approx (b - a) \frac{f(a) + 4f(\frac{a+b}{2}) + f(b)}{6}$$
+
+### Error Relativo Porcentual Verdadero
+$$\varepsilon_t = \left\vert{} \frac{\text{Valor Exacto} - \text{Aproximación}}{\text{Valor Exacto}} \right\vert{} \times 100\%$$
+
+## 2. Implementación en Python
+
+```python
+from math import sin, exp, log
+
+def trapecio_simple(f, a, b):
+    return (b - a) * (f(a) + f(b)) / 2
+
+def simpson_1_3(f, a, b):
+    pm = (a + b) / 2
+    return (b - a) * (f(a) + 4*f(pm) + f(b)) / 6
+
+def error_relativo_porcentual(exacto, aprox):
+    return abs(exacto - aprox) / abs(exacto) * 100 if exacto != 0 else 0.0
+
+# Casos de prueba: 3 casos sin problema y 2 casos con mayor error/sensibilidad
+casos_integracion = [
+    {"nombre": "Integral de x^2 en [0, 1]", "f": lambda x: x**2, "a": 0.0, "b": 1.0, "exacto": 1/3, "tipo": "Sin problema"},
+    {"nombre": "Integral de x^3 en [0, 2]", "f": lambda x: x**3, "a": 0.0, "b": 2.0, "exacto": 4.0, "tipo": "Sin problema"},
+    {"nombre": "Integral de 1/x en [1, 2]", "f": lambda x: 1/x, "a": 1.0, "b": 2.0, "exacto": log(2), "tipo": "Sin problema"},
+    {"nombre": "Integral de e^x en [0, 1]", "f": exp, "a": 0.0, "b": 1.0, "exacto": exp(1) - 1, "tipo": "Mayor error/sensibilidad"},
+    {"nombre": "Integral de sin(x) en [0, pi/2]", "f": sin, "a": 0.0, "b": 3.141592653589793/2, "exacto": 1.0, "tipo": "Mayor error/sensibilidad"}
+]
+
+print(f"{'Caso':<32} | {'Trapecio':<10} | {'Err Trap %':<10} | {'Simpson 1/3':<11} | {'Err Simp %':<10} | {'Clasificación'}")
+print("-" * 115)
+
+for c in casos_integracion:
+    t = trapecio_simple(c["f"], c["a"], c["b"])
+    s = simpson_1_3(c["f"], c["a"], c["b"])
+    et = error_relativo_porcentual(c["exacto"], t)
+    es = error_relativo_porcentual(c["exacto"], s)
+    print(f"{c['nombre']:<32} | {t:<10.5f} | {et:<10.4f} | {s:<11.5f} | {es:<10.4f} | {c['tipo']}")

@@ -1,0 +1,64 @@
+# Apuntes: Derivación Numérica
+
+> **Idea central:** Aproximar la tasa de cambio instantánea ($f'(x)$) de una función o conjunto de datos discretos cuando el cálculo analítico no es práctico o solo contamos con valores tabulados (Chapra & Canale).
+
+## 1. Fundamentos y diferencias finitas
+La derivación numérica se obtiene a partir de la expansión en series de Taylor de $f(x)$ alrededor de un punto base $x_i$:
+
+* **Diferencia hacia adelante:**
+  $$f'(x_i) \approx \frac{f(x_{i+1}) - f(x_i)}{h}$$
+  * **Orden de error:** $O(h)$ (error de truncamiento proporcional a $h$).
+  * **Cota teórica del error:**
+    $$\vert{}E_t\vert{} \le \frac{h}{2} \max_{\xi \in [x_i, x_{i+1}]} \vert{}f''(\xi)\vert{}$$
+
+* **Diferencia hacia atrás:**
+  $$f'(x_i) \approx \frac{f(x_i) - f(x_{i-1})}{h}$$
+  * **Orden de error:** $O(h)$.
+
+* **Diferencia centrada:**
+  $$f'(x_i) \approx \frac{f(x_{i+1}) - f(x_{i-1})}{2h}$$
+  * **Orden de error:** $O(h^2)$ (más precisa para el mismo paso $h$, siempre que existan datos en ambos lados).
+
+* **Error relativo porcentual verdadero:**
+  $$\varepsilon_t = \left\vert{} \frac{\text{Valor exacto} - \text{Aproximación}}{\text{Valor exacto}} \right\vert{} \times 100\%$$
+
+## 2. Trade-off del tamaño de paso ($h$)
+Elegir $h$ implica un balance entre dos fuentes de error:
+1. **Error de truncamiento:** disminuye al hacer $h$ más pequeño (en $O(h)$ para diferencias hacia adelante/atrás y en $O(h^2)$ para centradas).
+2. **Error de redondeo / cancelación:** aparece cuando $h$ es extremadamente pequeño y restamos valores casi iguales ($f(x+h) - f(x)$), perdiendo cifras significativas en aritmética de punto flotante.
+
+## 3. Clasificación de los 5 casos de estudio ($h = 0.1$)
+
+### Casos estables / sin problema (3 casos)
+Funciones con comportamiento suave o polinómico moderado donde el error porcentual se mantiene contenido con $h = 0.1$:
+1. $f(x) = 2x^2 + 3x$ evaluada en $x = 1$.
+2. $f(x) = x^3 - 4x + 1$ evaluada en $x = 2$.
+3. $f(x) = \sin(x)$ evaluada en $x = 0.5$ (en radianes).
+
+### Casos con mayor error o sensibilidad (2 casos)
+Funciones donde el crecimiento exponencial o la forma de la curva exige mayor atención al error relativo y a la cota:
+4. $f(x) = e^x$ evaluada en $x = 0$.
+5. $f(x) = \ln(x)$ evaluada en $x = 2$.
+
+| Caso / Función | Punto $x$ | Paso $h$ | Aproximación (Adelante) | Valor exacto | Error rel. (%) | Clasificación |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| $2x^2 + 3x$ | $1.0$ | $0.1$ | $7.200000$ | $7.000000$ | $2.8571\%$ | Sin problema |
+| $x^3 - 4x + 1$ | $2.0$ | $0.1$ | $8.610000$ | $8.000000$ | $7.6250\%$ | Sin problema |
+| $\sin(x)$ | $0.5$ | $0.1$ | $0.852169$ | $0.877583$ | $2.8959\%$ | Sin problema |
+| $e^x$ | $0.0$ | $0.1$ | $1.051709$ | $1.000000$ | $5.1709\%$ | Mayor error / sensibilidad |
+| $\ln(x)$ | $2.0$ | $0.1$ | $0.487902$ | $0.500000$ | $2.4197\%$ | Mayor error / sensibilidad |
+
+## 4. Pseudocódigo
+```text
+Inicio
+  Leer función f(x), derivada exacta df(x), punto x y paso h
+  Calcular aprox = (f(x + h) - f(x)) / h
+  Calcular exacto = df(x)
+  Calcular error_abs = |exacto - aprox|
+  Si exacto != 0 entonces
+    error_rel_porc = (error_abs / |exacto|) * 100
+  Sino
+    error_rel_porc = 0
+  FinSi
+  Mostrar aprox, exacto, error_abs, error_rel_porc
+Fin

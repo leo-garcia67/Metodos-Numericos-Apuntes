@@ -1,0 +1,64 @@
+# Apuntes: Integración Numérica
+
+> **Idea central:** Aproximar el valor de una integral definida $\int_a^b f(x)\,dx$ mediante interpolación polinómica cuando la antiderivada es complicada, no tiene forma cerrada o solo contamos con datos tabulados (Chapra & Canale).
+
+## 1. Fundamentos y fórmulas principales
+
+### Regla del Trapecio simple
+Aproxima $f(x)$ con una recta entre los extremos $x = a$ y $x = b$ (polinomio de grado 1):
+$$I_T \approx (b - a)\frac{f(a) + f(b)}{2}$$
+
+* **Cota teórica del error de truncamiento:**
+  $$\vert{}E_t\vert{} \le \frac{(b - a)^3}{12} \max_{\xi \in [a, b]} \vert{}f''(\xi)\vert{}$$
+  *(Si $f(x)$ es lineal o constante, $f''(x) = 0$, por lo que el error es cero).*
+
+### Regla de Simpson 1/3
+Aproxima $f(x)$ con una parábola usando tres puntos equiespaciados: $a$, el punto medio $m = \frac{a+b}{2}$ y $b$ (polinomio de grado 2):
+$$I_S \approx (b - a)\frac{f(a) + 4f\left(\frac{a+b}{2}\right) + f(b)}{6}$$
+
+* **Precisión:** Es exacta para polinomios de grado $\le 3$. Su error depende de la cuarta derivada $f^{(4)}(\xi)$ y del ancho del intervalo.
+
+### Error relativo porcentual verdadero
+$$\varepsilon_t = \left\vert{} \frac{\text{Valor exacto} - \text{Aproximación}}{\text{Valor exacto}} \right\vert{} \times 100\%$$
+
+## 2. Comportamiento geométrico y comparación
+* **Trapecio simple:** al unir $f(a)$ y $f(b)$ con un segmento recto, suele **subestimar** áreas en funciones cóncavas hacia arriba ($f''(x) > 0$, como $x^2$, $x^3$ en $[0,2]$ o $e^x$) y **sobreestimar** en funciones cóncavas hacia abajo ($f''(x) < 0$, como $\sin(x)$ en $[0, \pi/2]$).
+* **Simpson 1/3:** al incluir el punto medio ponderado por $4$, captura mejor la curvatura en el intervalo $[a, b]$, reduciendo drásticamente el error porcentual respecto al trapecio simple.
+
+## 3. Ejemplos resueltos paso a paso
+
+### Ejemplo A: $\int_0^1 x^2\,dx$ (Valor exacto: $\frac{1}{3} \approx 0.333333$)
+1. **Trapecio simple:**
+   $$I_T = (1 - 0)\frac{0^2 + 1^2}{2} = 1 \cdot \frac{0 + 1}{2} = 0.500000$$
+   $$\varepsilon_t = \left\vert{}\frac{0.333333 - 0.500000}{0.333333}\right\vert{} \times 100\% = 50.0000\%$$
+2. **Simpson 1/3:** punto medio $m = 0.5$, $f(0.5) = 0.25$:
+   $$I_S = (1 - 0)\frac{0 + 4(0.25) + 1}{6} = \frac{2}{6} = 0.333333 \quad (\varepsilon_t = 0.0000\%)$$
+
+### Ejemplo B: $\int_0^{\pi/2} \sin(x)\,dx$ (Valor exacto: $1.000000$, en radianes)
+1. **Trapecio simple:**
+   $$I_T = \left(\frac{\pi}{2} - 0\right)\frac{\sin(0) + \sin(\pi/2)}{2} = \frac{\pi}{2}\cdot\frac{0 + 1}{2} = \frac{\pi}{4} \approx 0.785398$$
+   $$\varepsilon_t = \vert{}1.000000 - 0.785398\vert{} \times 100\% = 21.4602\%$$
+2. **Simpson 1/3:** punto medio $m = \frac{\pi}{4}$, $\sin(\pi/4) = \frac{\sqrt{2}}{2} \approx 0.707107$:
+   $$I_S = \frac{\pi}{2}\cdot\frac{0 + 4(0.707107) + 1}{6} \approx 1.002280 \quad (\varepsilon_t \approx 0.2280\%)$$
+
+## 4. Resumen de los 5 casos de estudio
+
+| Integral | Intervalo $[a, b]$ | Trapecio | Err. Trap. (%) | Simpson 1/3 | Err. Simp. (%) | Clasificación |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| $\int x^2\,dx$ | $[0, 1]$ | $0.50000$ | $50.0000\%$ | $0.33333$ | $0.0000\%$ | Sin problema |
+| $\int x^3\,dx$ | $[0, 2]$ | $8.00000$ | $100.0000\%$ | $4.00000$ | $0.0000\%$ | Sin problema |
+| $\int \frac{1}{x}\,dx$ | $[1, 2]$ | $0.75000$ | $8.2021\%$ | $0.69444$ | $0.1871\%$ | Sin problema |
+| $\int e^x\,dx$ | $[0, 1]$ | $1.85914$ | $8.1978\%$ | $1.71886$ | $0.0336\%$ | Mayor error / sensibilidad |
+| $\int \sin(x)\,dx$ | $[0, \pi/2]$ | $0.78540$ | $21.4602\%$ | $1.00228$ | $0.2280\%$ | Mayor error / sensibilidad |
+
+## 5. Pseudocódigo
+```text
+Inicio
+  Leer función f(x), límites a y b, y valor_exacto
+  Calcular trapecio = (b - a) * (f(a) + f(b)) / 2
+  Calcular m = (a + b) / 2
+  Calcular simpson = (b - a) * (f(a) + 4 * f(m) + f(b)) / 6
+  Calcular err_trap = (|valor_exacto - trapecio| / |valor_exacto|) * 100
+  Calcular err_simp = (|valor_exacto - simpson| / |valor_exacto|) * 100
+  Mostrar trapecio, err_trap, simpson, err_simp
+Fin
